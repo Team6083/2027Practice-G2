@@ -4,12 +4,14 @@
 
 package frc.robot;
 
-import com.ctre.phoenix.motorcontrol.VictorSPXControlMode;
 import com.ctre.phoenix.motorcontrol.can.VictorSPX;
 import com.revrobotics.spark.SparkMax;
 
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 /**
  * The methods in this class are called automatically corresponding to each
@@ -24,10 +26,17 @@ public class Robot extends TimedRobot {
   SparkMax ShooterSparkMax3 = new SparkMax(30,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
   SparkMax ShooterSparkMax4 = new SparkMax(31,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
   SparkMax FeederSparkMax = new SparkMax(32, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  SparkMax angleSparkMax = new SparkMax(33, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  SparkMax AngleSparkMax = new SparkMax(33, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
   SparkMax IntakeSparkMax = new SparkMax(34, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
   VictorSPX TransportVictorSPX = new VictorSPX(36);
   XboxController Controller = new XboxController(0);
+  double kP = 1;
+  double kI = 0;
+  double kD = 0;
+  double EncoderValue;
+  double Setvalue;
+  double MaxSpeed = 0.2;
+  PIDController PID = new PIDController(kP, kI, kD);
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -49,25 +58,11 @@ public class Robot extends TimedRobot {
    */
   @Override
   public void robotPeriodic() {
+    EncoderValue = AngleSparkMax.getEncoder().getPosition();
+    SmartDashboard.putNumber("Encoder Value", EncoderValue);
   }
 
-  /**
-   * This autonomous (along with the chooser code above) shows how to select
-   * between different
-   * autonomous modes using the dashboard. The sendable chooser code works with
-   * the Java
-   * SmartDashboard. If you prefer the LabVIEW Dashboard, remove all of the
-   * chooser code and
-   * uncomment the getString line to get the auto name from the text box below the
-   * Gyro
-   *
-   * <p>
-   * You can add additional auto modes by adding additional comparisons to the
-   * switch structure
-   * below with additional strings. If using the SendableChooser make sure to add
-   * them to the
-   * chooser code above as well.
-   */
+  
   @Override
   public void autonomousInit() {
   }
@@ -80,32 +75,30 @@ public class Robot extends TimedRobot {
   /** This function is called once when teleop is enabled. */
   @Override
   public void teleopInit() {
+    SmartDashboard.putNumber("P", kP);
+    SmartDashboard.putNumber("I", kI);
+    SmartDashboard.putNumber("D", kD);
+    SmartDashboard.putNumber("Setvalue", Setvalue);
   }
 
   /** This function is called periodically during operator control. */
   @Override
   public void teleopPeriodic() {
     if(Controller.getXButtonPressed()){
-      
-      TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 1);
-      
-      // IntakeSparkMax.set(1);
+      AngleSparkMax.set(MathUtil.clamp(PID.calculate(EncoderValue, Setvalue), -MaxSpeed, MaxSpeed));
+    }else if(Controller.getAButtonPressed()){
+      //TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 1);
       // FeederSparkMax.set(1);
-      // ShooterSparkMax1.set(1);
-      // ShooterSparkMax2.set(1);
-      // ShooterSparkMax3.set(1);
-      // ShooterSparkMax4.set(1);
-      
-
     }else{
       TransportVictorSPX.set(com.ctre.phoenix.motorcontrol.ControlMode.PercentOutput, 0);
-      IntakeSparkMax.set(0);
       FeederSparkMax.set(0);
-      ShooterSparkMax1.set(0);
-      ShooterSparkMax2.set(0);
-      ShooterSparkMax3.set(0);
-      ShooterSparkMax4.set(0);
     }
+    
+    kP = SmartDashboard.getNumber("P", kP);
+    kI = SmartDashboard.getNumber("I", kI);
+    kD = SmartDashboard.getNumber("D", kD);
+    Setvalue = SmartDashboard.getNumber("Setvalue", 0);
+    
   }
 
   /** This function is called once when the robot is disabled. */

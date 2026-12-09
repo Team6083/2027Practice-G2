@@ -4,7 +4,12 @@
 
 package frc.robot;
 
+import com.ctre.phoenix.motorcontrol.VictorSPXControlMode;
+import com.ctre.phoenix.motorcontrol.can.VictorSPX;
+import com.revrobotics.spark.SparkMax;
+
 import edu.wpi.first.wpilibj.TimedRobot;
+import edu.wpi.first.wpilibj.XboxController;
 
 /**
  * The methods in this class are called automatically corresponding to each
@@ -14,6 +19,15 @@ import edu.wpi.first.wpilibj.TimedRobot;
  * this project, you must also update the Main.java file in the project.
  */
 public class Robot extends TimedRobot {
+  SparkMax ShooterSparkMax1 = new SparkMax(28,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  SparkMax ShooterSparkMax2 = new SparkMax(29,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  SparkMax ShooterSparkMax3 = new SparkMax(30,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  SparkMax ShooterSparkMax4 = new SparkMax(31,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  SparkMax FeederSparkMax = new SparkMax(32, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  SparkMax angleSparkMax = new SparkMax(33, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  SparkMax IntakeSparkMax = new SparkMax(34, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  VictorSPX TransportVictorSPX = new VictorSPX(36);
+  XboxController Controller = new XboxController(0);
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -21,7 +35,6 @@ public class Robot extends TimedRobot {
    * initialization code.
    */
   public Robot() {
-    VictorSPX victorSPX = new VictorSPX(1);
   }
 
   /**
@@ -72,6 +85,27 @@ public class Robot extends TimedRobot {
   /** This function is called periodically during operator control. */
   @Override
   public void teleopPeriodic() {
+    if(Controller.getXButtonPressed()){
+      
+      TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 1);
+      
+      // IntakeSparkMax.set(1);
+      // FeederSparkMax.set(1);
+      // ShooterSparkMax1.set(1);
+      // ShooterSparkMax2.set(1);
+      // ShooterSparkMax3.set(1);
+      // ShooterSparkMax4.set(1);
+      
+
+    }else{
+      TransportVictorSPX.set(com.ctre.phoenix.motorcontrol.ControlMode.PercentOutput, 0);
+      IntakeSparkMax.set(0);
+      FeederSparkMax.set(0);
+      ShooterSparkMax1.set(0);
+      ShooterSparkMax2.set(0);
+      ShooterSparkMax3.set(0);
+      ShooterSparkMax4.set(0);
+    }
   }
 
   /** This function is called once when the robot is disabled. */

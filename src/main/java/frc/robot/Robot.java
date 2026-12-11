@@ -4,14 +4,8 @@
 
 package frc.robot;
 
-import com.ctre.phoenix.motorcontrol.can.VictorSPX;
-import com.revrobotics.spark.SparkMax;
-
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 /**
  * The methods in this class are called automatically corresponding to each
@@ -21,22 +15,10 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
  * this project, you must also update the Main.java file in the project.
  */
 public class Robot extends TimedRobot {
-  SparkMax ShooterSparkMax1 = new SparkMax(28,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  SparkMax ShooterSparkMax2 = new SparkMax(29,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  SparkMax ShooterSparkMax3 = new SparkMax(30,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  SparkMax ShooterSparkMax4 = new SparkMax(31,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  SparkMax FeederSparkMax = new SparkMax(32, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  SparkMax AngleSparkMax = new SparkMax(33, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  SparkMax IntakeSparkMax = new SparkMax(34, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
-  VictorSPX TransportVictorSPX = new VictorSPX(36);
+  private Transport Transport = new Transport();
+  private Feeder Feeder = new Feeder();
+  private Angle Angle = new Angle();
   XboxController Controller = new XboxController(0);
-  double kP = 1;
-  double kI = 0;
-  double kD = 0;
-  double EncoderValue;
-  double Setvalue;
-  double MaxSpeed = 0.2;
-  PIDController PID = new PIDController(kP, kI, kD);
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -58,8 +40,7 @@ public class Robot extends TimedRobot {
    */
   @Override
   public void robotPeriodic() {
-    EncoderValue = AngleSparkMax.getEncoder().getPosition();
-    SmartDashboard.putNumber("Encoder Value", EncoderValue);
+    Angle.getEncoderValue();
   }
 
   
@@ -75,30 +56,22 @@ public class Robot extends TimedRobot {
   /** This function is called once when teleop is enabled. */
   @Override
   public void teleopInit() {
-    SmartDashboard.putNumber("P", kP);
-    SmartDashboard.putNumber("I", kI);
-    SmartDashboard.putNumber("D", kD);
-    SmartDashboard.putNumber("Setvalue", Setvalue);
+    Angle.updateDashboard();
   }
 
   /** This function is called periodically during operator control. */
   @Override
   public void teleopPeriodic() {
     if(Controller.getXButtonPressed()){
-      AngleSparkMax.set(MathUtil.clamp(PID.calculate(EncoderValue, Setvalue), -MaxSpeed, MaxSpeed));
+      Angle.adjustMotor();
     }else if(Controller.getAButtonPressed()){
-      //TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 1);
-      // FeederSparkMax.set(1);
+      Transport.setTransportState(true);
+      Feeder.setFeederState(true);
     }else{
-      TransportVictorSPX.set(com.ctre.phoenix.motorcontrol.ControlMode.PercentOutput, 0);
-      FeederSparkMax.set(0);
+      Transport.setTransportState(false);
+      Feeder.setFeederState(false);
     }
-    
-    kP = SmartDashboard.getNumber("P", kP);
-    kI = SmartDashboard.getNumber("I", kI);
-    kD = SmartDashboard.getNumber("D", kD);
-    Setvalue = SmartDashboard.getNumber("Setvalue", 0);
-    
+    Angle.setValues();
   }
 
   /** This function is called once when the robot is disabled. */

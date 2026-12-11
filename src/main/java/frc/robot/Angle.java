@@ -1,0 +1,41 @@
+package frc.robot;
+
+import com.revrobotics.spark.SparkMax;
+
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
+public class Angle {
+  private SparkMax AngleSparkMax = new SparkMax(33, com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+  double kP = 1;
+  double kI = 0;
+  double kD = 0;
+  double EncoderValue;
+  double Setvalue;
+  double MaxSpeed = 0.2;
+  PIDController PID = new PIDController(kP, kI, kD);
+    public void updateDashboard() {
+        SmartDashboard.putNumber("P", kP);
+        SmartDashboard.putNumber("I", kI);
+        SmartDashboard.putNumber("D", kD);
+        SmartDashboard.putNumber("Setvalue", Setvalue);
+    }
+
+    public void setValues() {
+        kP = SmartDashboard.getNumber("P", kP);
+        kI = SmartDashboard.getNumber("I", kI);
+        kD = SmartDashboard.getNumber("D", kD);
+        Setvalue = SmartDashboard.getNumber("Setvalue", 0);
+    }
+    
+    public void adjustMotor(){
+        double Output = PID.calculate(EncoderValue, Setvalue);
+        AngleSparkMax.set(MathUtil.clamp(Output, -MaxSpeed, MaxSpeed));
+    }
+
+    public void getEncoderValue(){
+        EncoderValue = AngleSparkMax.getEncoder().getPosition();
+        SmartDashboard.putNumber("Encoder Value", EncoderValue);
+    }
+}

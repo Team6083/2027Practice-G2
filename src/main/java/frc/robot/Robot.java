@@ -41,6 +41,7 @@ public class Robot extends TimedRobot {
   @Override
   public void robotPeriodic() {
     Angle.getEncoderValue();
+    Angle.updateDashboard();
   }
 
   
@@ -56,24 +57,24 @@ public class Robot extends TimedRobot {
   /** This function is called once when teleop is enabled. */
   @Override
   public void teleopInit() {
-    Angle.updateDashboard();
   }
 
   /** This function is called periodically during operator control. */
   @Override
   public void teleopPeriodic() {
-    if(Controller.getXButtonPressed()){
+    if(Controller.getXButton()){
       Angle.adjustMotor();
-    }else if(Controller.getAButtonPressed()){
+      //Angle.manualangle(0.2);
+    }else if(Controller.getAButton()){
       Transport.setTransportState(true);
       Feeder.setFeederState(true);
     }else{
       Transport.setTransportState(false);
       Feeder.setFeederState(false);
+      Angle.manualangle(0);
     }
     Angle.setValues();
   }
-
   /** This function is called once when the robot is disabled. */
   @Override
   public void disabledInit() {

@@ -8,7 +8,7 @@ public class Transport {
 
     public void setTransportState(Boolean state) {
         if(state){
-            TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 1);
+            TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 0.5);
         } else{
             TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 0);
         }

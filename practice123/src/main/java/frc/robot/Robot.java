@@ -55,7 +55,9 @@ public class Robot extends TimedRobot {
     //   shooter1set1.set(0.5);
     //   shooter1set2.set(0.5);
        if(m_xboxcontroller.getAButtonPressed()){
-        intake.set(0.1);
+        shooter2set2.set(0.1);
+       } else if(m_xboxcontroller.getBButtonPressed()){
+        shooter2set2.set(0);
        }
     }
   

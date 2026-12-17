@@ -6,10 +6,10 @@ import com.ctre.phoenix.motorcontrol.can.VictorSPX;
 public class Transport {
     private VictorSPX TransportVictorSPX = new VictorSPX(36);
 
-    public void setTransportState(Boolean state) {
-        if(state){
+    public void setTransportState(boolean state) {
+        if (state) {
             TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 0.5);
-        } else{
+        } else {
             TransportVictorSPX.set(VictorSPXControlMode.PercentOutput, 0);
         }
     }

@@ -15,10 +15,10 @@ import edu.wpi.first.wpilibj.XboxController;
  * this project, you must also update the Main.java file in the project.
  */
 public class Robot extends TimedRobot {
-  private Transport Transport = new Transport();
-  private Feeder Feeder = new Feeder();
-  private Angle Angle = new Angle();
-  XboxController Controller = new XboxController(0);
+  private Transport transport = new Transport();
+  private Feeder feeder = new Feeder();
+  private Angle angle = new Angle();
+  private XboxController controller = new XboxController(0);
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -40,11 +40,10 @@ public class Robot extends TimedRobot {
    */
   @Override
   public void robotPeriodic() {
-    Angle.getEncoderValue();
-    Angle.updateDashboard();
+    angle.updateEncoderValue();
+    angle.updateDashboard();
   }
 
-  
   @Override
   public void autonomousInit() {
   }
@@ -62,19 +61,18 @@ public class Robot extends TimedRobot {
   /** This function is called periodically during operator control. */
   @Override
   public void teleopPeriodic() {
-    if(Controller.getXButton()){
-      Angle.adjustMotor();
-      //Angle.manualangle(0.2);
-    }else if(Controller.getAButton()){
-      Transport.setTransportState(true);
-      Feeder.setFeederState(true);
-    }else{
-      Transport.setTransportState(false);
-      Feeder.setFeederState(false);
-      Angle.manualangle(0);
+    angle.setValues();
+    if (controller.getXButton()) {
+      angle.adjustMotor();
+      transport.setTransportState(false);
+      feeder.setFeederState(false);
+    } else if (controller.getAButton()) {
+      angle.manualangle(0);
+      transport.setTransportState(true);
+      feeder.setFeederState(true);
     }
-    Angle.setValues();
   }
+
   /** This function is called once when the robot is disabled. */
   @Override
   public void disabledInit() {
